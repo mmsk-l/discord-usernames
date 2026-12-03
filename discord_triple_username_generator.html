@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CART3R | Discord 3-Char Username Generator</title>
+<style>
+:root{--red:#ff3045;--bg:#070707;--panel:#111;--line:#54202a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#25090e,#070707 55%);color:#f4f4f4;font-family:Arial,Tahoma,sans-serif}
+header{padding:24px 5%;border-bottom:1px solid var(--line);font-weight:bold;letter-spacing:1px}header b{color:var(--red)}
+main{max-width:900px;margin:30px auto;padding:0 18px}.panel{background:#111;border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:0 0 22px #ff20301a}
+h1{font-size:24px;margin-top:0}.muted{color:#aaa;line-height:1.7}
+.controls{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:18px 0}
+label{display:flex;gap:8px;align-items:center;background:#181010;padding:10px 13px;border-radius:9px;border:1px solid #382027}
+input[type=number],input[type=text]{background:#080808;color:white;border:1px solid #492027;border-radius:8px;padding:10px;width:110px}
+button{background:#1b0e11;color:white;border:1px solid #69212d;border-radius:9px;padding:11px 15px;cursor:pointer}
+button:hover{border-color:var(--red);box-shadow:0 0 12px #ff304533}
+.primary{background:#8d1424;border-color:#ff3045}.results{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:9px;margin-top:18px}
+.item{direction:ltr;text-align:center;font-family:monospace;font-size:18px;background:#0b0b0b;border:1px solid #342027;border-radius:9px;padding:12px;cursor:pointer}
+.item:hover{border-color:var(--red)}.note{font-size:12px;color:#aaa;margin-top:18px}
+#status{color:#ff8793;min-height:22px}
+</style></head>
+<body>
+<header>CART3R<b>.JAILBREAK</b> / DISCORD USERNAME LAB</header>
+<main><section class="panel">
+<h1>مولّد يوزرات ديسكورد ثلاثية</h1>
+<p class="muted">ولّد اقتراحات من 3 خانات، انسخها أو نزّلها كقائمة. هذه الأداة لا تفحص التوفر تلقائياً؛ تحقق من اليوزر يدوياً داخل ديسكورد.</p>
+<div class="controls">
+<label><input type="checkbox" id="letters" checked> أحرف</label>
+<label><input type="checkbox" id="numbers" checked> أرقام</label>
+<label><input type="checkbox" id="dot"> نقطة</label>
+<label><input type="checkbox" id="underscore"> شرطة سفلية</label>
+<label>العدد <input type="number" id="count" min="1" max="300" value="60"></label>
+</div>
+<div class="controls"><button class="primary" id="generate">توليد يوزرات</button><button id="copy">نسخ الكل</button><button id="download">تنزيل TXT</button></div>
+<div id="status" aria-live="polite"></div><div class="results" id="results"></div>
+<p class="note">ملاحظة: التوفر يتغير باستمرار، وقد تكون اليوزرات القصيرة محجوزة. استخدم التحقق الرسمي داخل التطبيق وتجنب أدوات الفحص الآلي أو إرسال طلبات متكررة.</p>
+</section></main>
+<script>
+const $=id=>document.getElementById(id);let names=[];
+function generate(){let chars='';if($('letters').checked)chars+='abcdefghijklmnopqrstuvwxyz';if($('numbers').checked)chars+='0123456789';if($('dot').checked)chars+='.';if($('underscore').checked)chars+='_';
+if(!chars){$('status').textContent='اختر نوعاً واحداً على الأقل.';return}
+let n=Math.max(1,Math.min(300,Number($('count').value)||60));let set=new Set();let tries=0;
+while(set.size<n&&tries<n*40){tries++;let s='';for(let i=0;i<3;i++)s+=chars[Math.floor(Math.random()*chars.length)];
+if(s.startsWith('.')||s.endsWith('.')||s.includes('..'))continue;set.add(s)}
+names=[...set];render();$('status').textContent=`تم توليد ${names.length} اقتراحاً. اضغط على أي يوزر لنسخه.`;
+}
+function render(){let root=$('results');root.innerHTML='';names.forEach(name=>{let el=document.createElement('button');el.className='item';el.textContent=name;el.title='اضغط للنسخ';el.onclick=()=>copyText(name);root.append(el)})}
+async function copyText(s){try{await navigator.clipboard.writeText(s);$('status').textContent='تم النسخ: '+s}catch{$('status').textContent='تعذر النسخ التلقائي؛ انسخ النص يدوياً: '+s}}
+$('generate').onclick=generate;
+$('copy').onclick=()=>copyText(names.join('\n'));
+$('download').onclick=()=>{let blob=new Blob([names.join('\n')],{type:'text/plain;charset=utf-8'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='discord-triples.txt';a.click();URL.revokeObjectURL(a.href)};
+generate();
+</script></body></html>
